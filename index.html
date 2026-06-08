@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Final Temperature of a Mixture of Two Liquids</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at top left,rgba(91,184,255,.22),transparent 35%),radial-gradient(circle at bottom right,rgba(255,140,84,.18),transparent 35%),linear-gradient(135deg,#09111f,#101d31 55%,#08101d);color:#f4f8ff;padding:20px;display:flex;justify-content:center}
+.container{width:min(1240px,100%);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.42);backdrop-filter:blur(10px)}
+h1{text-align:center;margin:0 0 8px;font-size:clamp(26px,4vw,42px)}
+.subtitle{text-align:center;color:#cbd7ee;margin:0 auto 22px;max-width:920px;line-height:1.45}
+.main-layout{display:grid;grid-template-columns:1.25fr .95fr;gap:20px}
+@media(max-width:980px){.main-layout{grid-template-columns:1fr}}
+.simulation-panel,.control-panel{border-radius:20px;padding:18px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.13)}
+.apparatus{position:relative;width:100%;aspect-ratio:1000/650;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 55%,rgba(255,255,255,.10),transparent 35%),linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:2px solid rgba(219,239,255,.18)}
+svg{width:100%;height:100%;display:block}
+.bench{fill:rgba(255,255,255,.22);stroke:rgba(255,255,255,.42);stroke-width:2}
+.beaker-glass{fill:rgba(190,227,255,.10);stroke:rgba(238,250,255,.92);stroke-width:5;filter:drop-shadow(0 0 10px rgba(165,225,255,.16))}
+.beaker-rim{fill:none;stroke:rgba(238,250,255,.92);stroke-width:5;stroke-linecap:round}
+.liquid{fill:url(#mixGradient);opacity:.86;transition:y .5s ease,height .5s ease}
+.liquid-line{stroke:rgba(255,255,255,.55);stroke-width:3;stroke-dasharray:18 12;opacity:.75}
+.flask{fill:rgba(195,236,255,.18);stroke:rgba(242,253,255,.92);stroke-width:5}
+.pour-liquid{fill:rgba(108,196,255,.65);stroke:rgba(225,249,255,.55);stroke-width:2}
+.pour-stream{stroke:rgba(133,215,255,.85);stroke-width:8;stroke-linecap:round;stroke-dasharray:22 16;animation:streamMove .9s linear infinite;opacity:var(--pourOpacity,0)}
+.drop{fill:rgba(133,215,255,.95);opacity:var(--pourOpacity,0);animation:dropFall 1.2s linear infinite}
+@keyframes streamMove{from{stroke-dashoffset:0}to{stroke-dashoffset:-38}}
+@keyframes dropFall{0%{transform:translateY(-16px);opacity:0}20%{opacity:var(--pourOpacity,0)}100%{transform:translateY(64px);opacity:0}}
+.thermometer-group{transform:translateY(var(--thermoY,-210px));transition:transform 1s ease}
+.thermo-glass{fill:rgba(255,255,255,.88);stroke:#101827;stroke-width:4}
+.mercury-tube{fill:#fff;stroke:rgba(17,24,39,.8);stroke-width:2}
+.mercury{fill:url(#thermoGradient);transition:y .8s ease,height .8s ease}
+.thermo-bulb{fill:url(#thermoGradient);stroke:#101827;stroke-width:3}
+.thermo-text{font-weight:900;font-size:24px;fill:#fff6d7;paint-order:stroke;stroke:rgba(0,0,0,.75);stroke-width:5px;stroke-linejoin:round}
+.label{font-size:24px;fill:#f2f7ff;font-weight:800;paint-order:stroke;stroke:rgba(0,0,0,.75);stroke-width:5px;stroke-linejoin:round}
+.small-label{font-size:18px;fill:#eaf3ff;font-weight:800;paint-order:stroke;stroke:rgba(0,0,0,.75);stroke-width:4px;stroke-linejoin:round}
+.steam{fill:none;stroke:rgba(255,195,129,.72);stroke-width:5;stroke-linecap:round;opacity:var(--steamOpacity,.35);animation:steamRise 2s ease-in-out infinite}
+@keyframes steamRise{0%,100%{transform:translateY(0);opacity:calc(var(--steamOpacity,.35)*.65)}50%{transform:translateY(-14px);opacity:var(--steamOpacity,.35)}}
+.control-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:680px){.control-grid{grid-template-columns:1fr}}
+.control-card{padding:14px;border-radius:16px;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.12)}
+.control-card.hot{border-left:6px solid #ff9b55}.control-card.cold{border-left:6px solid #5fc6ff}
+.control-title{font-weight:900;margin-bottom:12px;font-size:17px}
+.field{margin:10px 0 12px}.field label{display:flex;justify-content:space-between;gap:10px;color:#dce8ff;font-size:14px;margin-bottom:6px}.field strong{color:#fff}
+input[type=range]{width:100%;accent-color:#8ee5ff}
+input[type=number]{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.92);color:#09111f;font-weight:800;font-size:16px}
+.answer-card{margin-top:14px;padding:15px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.formula{margin:10px 0 0;padding:12px;border-radius:14px;background:rgba(0,0,0,.25);color:#fff8db;line-height:1.5;font-weight:700}
+.button-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+button{border:0;border-radius:14px;padding:13px 14px;font-size:15px;font-weight:900;cursor:pointer}
+.check-btn{background:linear-gradient(135deg,#7df2a2,#52cff7);color:#061018}.reset-btn{background:rgba(255,255,255,.92);color:#061018}
+button:hover{filter:brightness(1.07)}
+.feedback{margin-top:12px;padding:14px;border-radius:14px;line-height:1.45;background:#e8edf5;color:#101827;border-left:7px solid #8a98ad;min-height:82px}
+.feedback.correct{background:#dbffe4;border-left-color:#24c25a}.feedback.close{background:#fff2cb;border-left-color:#f7b32b}.feedback.wrong{background:#ffe0df;border-left-color:#f04b47}
+.note{margin-top:14px;color:#cbd7ee;font-size:14px;line-height:1.6}
+.stats-strip{margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:650px){.stats-strip{grid-template-columns:1fr}}
+.stat{border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);padding:12px;text-align:center}
+.stat span{display:block;color:#cbd7ee;font-size:13px}.stat strong{display:block;margin-top:4px;font-size:20px}
+.creator-credit{text-align:center;margin-top:18px;color:#cbd7ee;font-weight:700;letter-spacing:.2px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Final Temperature of a Mixture of Two Liquids</h1>
+<p class="subtitle">Change the mass, specific heat capacity and initial temperature of two liquids. Calculate the final temperature, enter your answer, then insert the thermometer to check the measured final temperature.</p>
+<div class="main-layout">
+<section class="simulation-panel">
+<div id="apparatus" class="apparatus">
+<svg viewBox="0 0 1000 650" aria-label="Final temperature mixture simulation">
+<defs>
+<linearGradient id="mixGradient" x1="0" x2="0" y1="0" y2="1"><stop id="mixStopHot" offset="0%" stop-color="#ff9a55"/><stop id="mixStopCold" offset="100%" stop-color="#5fc6ff"/></linearGradient>
+<linearGradient id="thermoGradient" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#ffb34f"/><stop offset="100%" stop-color="#ec2f3d"/></linearGradient>
+<clipPath id="beakerClip"><path d="M258 278 L258 528 Q258 558 288 558 L630 558 Q660 558 660 528 L660 278"/></clipPath>
+</defs>
+<rect class="bench" x="140" y="570" width="680" height="26" rx="3"/><path class="bench" d="M164 596 L784 596 L740 626 L120 626 Z"/>
+<g id="flaskGroup"><path class="flask" d="M710 82 L843 154 Q864 165 851 188 L773 323 Q760 346 736 334 L603 262 Q580 249 594 226 L673 94 Q687 71 710 82 Z"/><path class="pour-liquid" d="M708 129 L824 191 L770 285 L654 223 Z"/><path class="flask" d="M594 228 L560 208"/><text class="label" x="690" y="78">Liquid 2</text><text id="liquid2TempLabel" class="small-label" x="734" y="357">Cold water</text></g>
+<path class="pour-stream" d="M576 233 C540 265 517 304 497 345"/><circle class="drop" cx="518" cy="292" r="8"/><circle class="drop" cx="496" cy="350" r="7" style="animation-delay:.35s"/><circle class="drop" cx="477" cy="404" r="6" style="animation-delay:.7s"/>
+<path class="beaker-glass" d="M258 250 L258 528 Q258 558 288 558 L630 558 Q660 558 660 528 L660 250"/><path class="beaker-rim" d="M236 250 Q258 272 280 250 M638 250 Q660 272 682 250"/>
+<g clip-path="url(#beakerClip)"><rect id="liquidRect" class="liquid" x="258" y="377" width="402" height="181" rx="0"/><line id="surfaceLine" class="liquid-line" x1="270" y1="377" x2="648" y2="377"/><line class="liquid-line" x1="282" y1="424" x2="636" y2="424"/><line class="liquid-line" x1="282" y1="470" x2="636" y2="470"/><line class="liquid-line" x1="282" y1="516" x2="636" y2="516"/></g>
+<text class="label" x="330" y="612">Mixture in beaker</text><text id="liquid1TempLabel" class="small-label" x="265" y="226">Liquid 1 in beaker</text>
+<path class="steam" d="M360 230 C340 205 380 190 360 162"/><path class="steam" d="M452 230 C432 205 472 190 452 162" style="animation-delay:.4s"/><path class="steam" d="M544 230 C524 205 564 190 544 162" style="animation-delay:.8s"/>
+<g id="thermometerGroup" class="thermometer-group"><rect class="thermo-glass" x="720" y="170" width="44" height="320" rx="20"/><rect class="mercury-tube" x="735" y="195" width="14" height="252" rx="7"/><rect id="mercuryColumn" class="mercury" x="736" y="360" width="12" height="86" rx="6"/><circle class="thermo-bulb" cx="742" cy="475" r="32"/><text id="thermoReading" class="thermo-text" x="792" y="332">?</text><text class="small-label" x="780" y="370">Thermometer</text><line x1="750" y1="220" x2="770" y2="220" stroke="#101827" stroke-width="3"/><line x1="750" y1="270" x2="770" y2="270" stroke="#101827" stroke-width="3"/><line x1="750" y1="320" x2="770" y2="320" stroke="#101827" stroke-width="3"/><line x1="750" y1="370" x2="770" y2="370" stroke="#101827" stroke-width="3"/><line x1="750" y1="420" x2="770" y2="420" stroke="#101827" stroke-width="3"/></g>
+</svg>
+</div>
+<div class="stats-strip"><div class="stat"><span>Energy capacity of liquid 1</span><strong id="cap1Stat">-</strong></div><div class="stat"><span>Energy capacity of liquid 2</span><strong id="cap2Stat">-</strong></div><div class="stat"><span>Final temperature</span><strong id="tfStat">Hidden</strong></div></div>
+<p class="note">Assumption: no heat is lost to the surrounding, no heat is absorbed by the beaker, and both liquids do not change state.</p>
+</section>
+<section class="control-panel">
+<div class="control-grid">
+<div class="control-card hot"><div class="control-title">Liquid 1: in beaker</div>
+<div class="field"><label><span>Mass, m₁</span><strong><span id="m1Value">0.20</span> kg</strong></label><input id="m1Slider" type="range" min="0.05" max="1.50" step="0.05" value="0.20"/></div>
+<div class="field"><label><span>Specific heat capacity, c₁</span><strong><span id="c1Value">4200</span> J kg⁻¹ °C⁻¹</strong></label><input id="c1Slider" type="range" min="500" max="5000" step="100" value="4200"/></div>
+<div class="field"><label><span>Initial temperature, θ₁</span><strong><span id="t1Value">80</span> °C</strong></label><input id="t1Slider" type="range" min="0" max="100" step="1" value="80"/></div>
+</div>
+<div class="control-card cold"><div class="control-title">Liquid 2: poured in</div>
+<div class="field"><label><span>Mass, m₂</span><strong><span id="m2Value">0.10</span> kg</strong></label><input id="m2Slider" type="range" min="0.05" max="1.50" step="0.05" value="0.10"/></div>
+<div class="field"><label><span>Specific heat capacity, c₂</span><strong><span id="c2Value">4200</span> J kg⁻¹ °C⁻¹</strong></label><input id="c2Slider" type="range" min="500" max="5000" step="100" value="4200"/></div>
+<div class="field"><label><span>Initial temperature, θ₂</span><strong><span id="t2Value">20</span> °C</strong></label><input id="t2Slider" type="range" min="0" max="100" step="1" value="20"/></div>
+</div></div>
+<div class="answer-card"><div class="control-title">Student answer</div><label for="studentAnswer">Enter calculated final temperature, θ:</label><input id="studentAnswer" type="number" step="0.1" placeholder="Example: 60.0"/>
+<div class="button-row"><button class="check-btn" onclick="checkAnswer()">Check answer</button><button class="reset-btn" onclick="resetSimulation()">Reset</button></div>
+<div id="feedback" class="feedback">Calculate the final temperature first. Then enter your answer and press <strong>Check answer</strong>.</div>
+<div class="formula">Heat lost = heat gained<br>m₁c₁(θ₁ − θ) = m₂c₂(θ − θ₂)<br>θ = <span style="white-space:nowrap;">(m₁c₁θ₁ + m₂c₂θ₂) / (m₁c₁ + m₂c₂)</span></div>
+</div>
+</section>
+</div>
+<div class="creator-credit">Interactive simulator for classroom learning</div>
+</div>
+<script>
+const sliders={m1:document.getElementById("m1Slider"),c1:document.getElementById("c1Slider"),t1:document.getElementById("t1Slider"),m2:document.getElementById("m2Slider"),c2:document.getElementById("c2Slider"),t2:document.getElementById("t2Slider")};
+const labels={m1:document.getElementById("m1Value"),c1:document.getElementById("c1Value"),t1:document.getElementById("t1Value"),m2:document.getElementById("m2Value"),c2:document.getElementById("c2Value"),t2:document.getElementById("t2Value")};
+const apparatus=document.getElementById("apparatus"),liquidRect=document.getElementById("liquidRect"),surfaceLine=document.getElementById("surfaceLine"),mercuryColumn=document.getElementById("mercuryColumn"),thermoReading=document.getElementById("thermoReading"),studentAnswer=document.getElementById("studentAnswer"),feedback=document.getElementById("feedback"),cap1Stat=document.getElementById("cap1Stat"),cap2Stat=document.getElementById("cap2Stat"),tfStat=document.getElementById("tfStat"),liquid1TempLabel=document.getElementById("liquid1TempLabel"),liquid2TempLabel=document.getElementById("liquid2TempLabel"),mixStopHot=document.getElementById("mixStopHot"),mixStopCold=document.getElementById("mixStopCold");
+function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
+function getValues(){return{m1:parseFloat(sliders.m1.value),c1:parseFloat(sliders.c1.value),t1:parseFloat(sliders.t1.value),m2:parseFloat(sliders.m2.value),c2:parseFloat(sliders.c2.value),t2:parseFloat(sliders.t2.value)}}
+function calculateFinalTemperature(v){return((v.m1*v.c1*v.t1)+(v.m2*v.c2*v.t2))/((v.m1*v.c1)+(v.m2*v.c2))}
+function temperatureColor(temp){if(temp>=70)return{hot:"#ff7b3d",cold:"#ffb45b"};if(temp>=45)return{hot:"#ff9d55",cold:"#ffd36b"};if(temp>=25)return{hot:"#ffd36b",cold:"#5fc6ff"};return{hot:"#7ad9ff",cold:"#4aa6ff"}}
+function updateVisuals(showReading=false){const v=getValues(),tf=calculateFinalTemperature(v);labels.m1.textContent=v.m1.toFixed(2);labels.c1.textContent=v.c1.toFixed(0);labels.t1.textContent=v.t1.toFixed(0);labels.m2.textContent=v.m2.toFixed(2);labels.c2.textContent=v.c2.toFixed(0);labels.t2.textContent=v.t2.toFixed(0);cap1Stat.textContent=`${(v.m1*v.c1).toFixed(0)} J °C⁻¹`;cap2Stat.textContent=`${(v.m2*v.c2).toFixed(0)} J °C⁻¹`;liquid1TempLabel.textContent=`Liquid 1: ${v.t1.toFixed(0)} °C`;liquid2TempLabel.textContent=`Liquid 2: ${v.t2.toFixed(0)} °C`;const massTotal=v.m1+v.m2,fillHeight=clamp(105+massTotal*120,90,250),y=558-fillHeight;liquidRect.setAttribute("y",y.toFixed(1));liquidRect.setAttribute("height",fillHeight.toFixed(1));surfaceLine.setAttribute("y1",y.toFixed(1));surfaceLine.setAttribute("y2",y.toFixed(1));const colors=temperatureColor(tf);mixStopHot.setAttribute("stop-color",colors.hot);mixStopCold.setAttribute("stop-color",colors.cold);apparatus.style.setProperty("--pourOpacity",showReading?0:.82);apparatus.style.setProperty("--steamOpacity",clamp((tf-25)/75,.06,.75));const mercuryHeight=clamp(45+(tf/100)*190,45,235),mercuryY=446-mercuryHeight;mercuryColumn.setAttribute("y",mercuryY.toFixed(1));mercuryColumn.setAttribute("height",mercuryHeight.toFixed(1));if(showReading){apparatus.style.setProperty("--thermoY","0px");thermoReading.textContent=`${tf.toFixed(1)} °C`;tfStat.textContent=`${tf.toFixed(1)} °C`}else{apparatus.style.setProperty("--thermoY","-210px");thermoReading.textContent="?";tfStat.textContent="Hidden"}}
+function checkAnswer(){const v=getValues(),tf=calculateFinalTemperature(v),user=parseFloat(studentAnswer.value);updateVisuals(true);if(Number.isNaN(user)){feedback.className="feedback wrong";feedback.innerHTML=`Please enter your calculated final temperature first.<br>The thermometer reading is <strong>${tf.toFixed(1)} °C</strong>.`;return}const difference=Math.abs(user-tf);if(difference<=.5){feedback.className="feedback correct";feedback.innerHTML=`<strong>Correct!</strong><br>Your answer: ${user.toFixed(1)} °C<br>Thermometer reading: <strong>${tf.toFixed(1)} °C</strong>`}else if(difference<=2){feedback.className="feedback close";feedback.innerHTML=`<strong>Almost correct.</strong><br>Your answer is close. Check rounding and substitution.<br>Thermometer reading: <strong>${tf.toFixed(1)} °C</strong>`}else{feedback.className="feedback wrong";feedback.innerHTML=`<strong>Try again.</strong><br>Use θ = (m₁c₁θ₁ + m₂c₂θ₂) / (m₁c₁ + m₂c₂).<br>Thermometer reading: <strong>${tf.toFixed(1)} °C</strong>`}}
+function resetSimulation(){studentAnswer.value="";feedback.className="feedback";feedback.innerHTML=`Calculate the final temperature first. Then enter your answer and press <strong>Check answer</strong>.`;updateVisuals(false)}
+Object.values(sliders).forEach(slider=>{slider.addEventListener("input",()=>{feedback.className="feedback";feedback.innerHTML=`Values changed. Recalculate the final temperature, then press <strong>Check answer</strong>.`;updateVisuals(false)})});
+updateVisuals(false);
+</script>
+</body>
+</html>
